@@ -1,4 +1,5 @@
-// 质量门禁：vitest 覆盖率（行 ≥85 / 分支 ≥75 / 函数 ≥80），只统计 server 端 lib/index.js
+// 质量门禁：vitest 覆盖率（行 ≥85 / 分支 ≥75 / 函数 ≥80），只统计 server 端 lib 子模块
+// （P2 拆分后为多文件；client.js 为浏览器端 __ModuleLoader__ 格式，排除）
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
@@ -10,7 +11,7 @@ export default defineConfig({
     fileParallelism: false,
     coverage: {
       provider: 'v8',
-      include: ['lib/index.js'],
+      include: ['lib/index.js', 'lib/constants.js', 'lib/util.js', 'lib/fence.js', 'lib/text.js', 'lib/repeat.js', 'lib/store.js', 'lib/verify.js', 'lib/events.js', 'lib/api.js'],
       thresholds: {
         lines: 85,
         branches: 75,
