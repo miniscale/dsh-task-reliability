@@ -1,5 +1,7 @@
 # dsh-task-reliability
 
+> **兼容维护分支**：保留上游 MIT 与插件历史，修复 npm `dsh-shared@0.2.0` 缺失路由导出的问题。请阅读 [维护与验证说明](MAINTENANCE.md)；本分支不代表上游或 DSH 官方发布。
+
 **dsh-task-reliability**：DSH 任务可靠性保障——模型超时/请求失败自动重试、任务未完成自动继续、思考重复检测干预、休眠/重启与锁屏后任务恢复、ask 超时自动继续、输出截断自动补完、独立完成度校验 agent、自主决策模式（出行防中断）与远程触发接口。
 
 ![任务可靠性面板](https://unpkg.com/dsh-task-reliability/assets/screenshot-panel.png)
@@ -23,7 +25,7 @@
 
 > 🎨 **插件列表页显示**：本插件在 **设置 → 插件** 列表里带多色图标、中文名称与中文介绍（`package.json` 的 `icon` + `locale/{zh,en}.json`，宿主据此渲染）。
 
-> 💡 **npm 安装（普通用户推荐）**：`dsh plugin --profile web add dsh-task-reliability --trust-lockfile`——无需克隆本仓库；依赖 `dsh-shared` 随 npm 自动安装。link 方式供本仓库开发者使用。
+> 本维护版通过 DSH 插件管理器安装已通过公开 CI 的固定提交：`github:miniscale/dsh-task-reliability#<完整提交>`。原 npm `dsh-task-reliability` 是上游发行，不包含本分支修复。以下 link 方式仅供独立源码开发。
 
 ```bash
 dsh plugin --profile web add link:<本目录绝对路径>
@@ -82,4 +84,4 @@ cat ~/.dsh/profiles/<profile>/.dsh-market/state.json
 
 ## 相关文档
 
-→ [任务可靠性模块文档](../../docs/任务可靠性/概述.md)
+→ [上游任务可靠性模块文档](https://github.com/baosfeng/my-dsh-plugins/blob/main/docs/任务可靠性/概述.md)

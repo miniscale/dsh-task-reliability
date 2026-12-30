@@ -25,7 +25,7 @@ import { rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { join } from 'node:path'
 import { apply } from '../lib/index.js'
-import { waitFor } from '../../dsh-shared/test-kit/wait.mjs'
+import { waitFor } from './helpers/wait.mjs'
 
 // ── mock helpers ──────────────────────────────────────────────────────────
 function mockResponse() {

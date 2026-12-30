@@ -25,6 +25,7 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'lib/index.js',
+        'lib/resident-route.js',
         'lib/constants.js',
         'lib/util.js',
         'lib/text.js',

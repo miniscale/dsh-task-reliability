@@ -1,0 +1,19 @@
+{
+  "upstream": {
+    "repository": "https://github.com/baosfeng/my-dsh-plugins",
+    "branch": "main",
+    "prefix": "plugins/dsh-task-reliability",
+    "headAtExtraction": "5680e2842f154f7be24b7ba07e86a56c9c886c47",
+    "releaseCommit": "2f3b2f9f7698748662104c8837d7329c83a086d7",
+    "pluginVersion": "0.4.16",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 bsfeng"
+  },
+  "extraction": {
+    "command": "git subtree split --prefix=plugins/dsh-task-reliability --ignore-joins <upstream-commit>",
+    "splitCommit": "4ac51ee282514cffdfc0d861f9aa131d6746681f",
+    "tree": "f6ef1d1b1899cb5b090ef04d968b1ffd68f94d77",
+    "commits": 91,
+    "shaNotice": "Directory extraction changes commit IDs; original authors and plugin history are retained. The extracted root tree equals the original release plugin subtree."
+  }
+}

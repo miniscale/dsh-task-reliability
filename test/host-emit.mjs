@@ -14,7 +14,7 @@ import { rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { join } from 'node:path'
 import { apply } from '../lib/index.js'
-import { waitFor } from '../../dsh-shared/test-kit/wait.mjs'
+import { waitFor } from './helpers/wait.mjs'
 import { pruneQuestions, addQuestion } from '../lib/store.js'
 import { MAX_QUESTIONS, QUESTION_TTL_MS } from '../lib/constants.js'
 

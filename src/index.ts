@@ -35,7 +35,7 @@
  *
  * 注意：可选服务（agents/sessionQuery/goals/approval/commands）一律经
  * ctx.get 读取并处理 undefined；事件监听全部经 ctx.on 注册、路由经
- * ctx.effect 注册，卸载无残留。
+ * 根上下文 effect 注册，插件重载时替换，根上下文卸载时释放。
  *
  * 模块：constants.js（常量）· util.js（工具）· fence.js（HTTP 围栏）·
  * text.js（会话文本）· repeat.js（思考重复）· store.js（持久化任务注册表）·
@@ -53,11 +53,11 @@ import { resumeActiveTasks, runWatchdog } from './verify.js'
 import { registerListeners } from './events.js'
 import { createApi } from './api.js'
 import { registerTaskCommand } from './command.js'
+import { registerResidentRoute } from './resident-route.js'
 import {
   createTrustFence,
   currentProfile,
   patchFileOf,
-  registerResidentRoute,
   rootContext,
   writePatchConfig,
 } from 'dsh-shared'
@@ -289,9 +289,8 @@ function registerApi(ctx: DshContext, shared: SharedContext): void {
   const listenCtx = rootContext(ctx)
   const webServer = ctx.webServer ?? listenCtx.webServer
   if (webServer === undefined) return
-  // 去重表由 dsh-shared 放在进程级注册表里（按 webServer 实例分区）：HMR 重载会重新
-  // 求值本模块、模块级 WeakMap 会重置，而旧路由仍挂在 root 上 —— 不先撤旧就会撞宿主
-  // 的 `webserver: duplicate prefix route`。registerResidentRoute 先撤旧再注册。
+  // 本地兼容层按根上下文和路由键维护进程级去重表；重载或更换服务器先释放旧注册。
+  // 不依赖 shared@0.2.0 尚未发布的同名接口，围栏与 handler 仍沿用原实现。
   registerResidentRoute(
     listenCtx,
     {

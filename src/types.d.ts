@@ -108,8 +108,8 @@ export interface CommandsService {
 export interface DshContext {
   /** 监听 DSH 事件（waterfall / serial 监听器）。 */
   on(event: string, handler: (...args: any[]) => any): () => void
-  /** 注册副作用；回调返回 disposer 时由 fiber 卸载时调用。 */
-  effect(callback: () => void | (() => void), label?: string): void
+  /** 注册副作用；根或 fiber 卸载时清理；旧宿主可能不返回主动释放句柄。 */
+  effect(callback: () => void | (() => void), label?: string): void | (() => void)
   /** 读取可选服务（未加载返回 undefined）。 */
   get<T = any>(name: string): T | undefined
   /** 等待服务就绪后执行回调（子 fiber 持有注册 disposer）。 */

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.16-miniscale.1] - 2026-12-30
+
+### 兼容维护
+
+- 用本地类型化常驻路由兼容层替换 shared@0.2.0 尚未发布的导出；保留根生命周期、路由前缀、anonymous 策略及原信任围栏。
+- 补独立冻结工具链、17 项隔离路由回归及子目录历史同步离线回归；沿用上游覆盖率门槛，修正兄弟目录测试 helper 引用。
+- 保留 91 条插件专属作者历史与 MIT；公开分权 CI 仅在安全合并且全量验证通过后推进维护分支，不强推。
+
 ## [0.4.16] - 2026-12-29
 
 ### 变更

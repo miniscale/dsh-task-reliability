@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { apply } from '../lib/index.js'
-import { waitFor } from '../../dsh-shared/test-kit/wait.mjs'
+import { waitFor } from './helpers/wait.mjs'
 
 // ── mock helpers（与 host-smoke.mjs 相同的模式）─────────────────────────
 function mockResponse() {
