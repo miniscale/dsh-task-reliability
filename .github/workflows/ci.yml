@@ -26,4 +26,6 @@ jobs:
       - name: Install pinned package manager
         run: npm install --global pnpm@11.28.5 --ignore-scripts
       - name: Verify frozen build tests and archive
-        run: pnpm verify
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm verify

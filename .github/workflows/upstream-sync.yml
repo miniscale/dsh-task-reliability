@@ -41,6 +41,7 @@ jobs:
           SYNC_TREE: ${{ steps.plan.outputs.tree }}
         run: |
           npm install --global pnpm@11.28.5 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
           pnpm verify
 
   publish:
