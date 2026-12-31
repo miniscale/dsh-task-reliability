@@ -6,11 +6,24 @@
  * withTimeout / userMessage 由 dsh-shared 提供（issue #45 抽取），
  * 此处 re-export 保持本模块 API 面不变。
  */
-import type { IncomingHeaders } from 'dsh-shared'
+import type { IncomingHeaders, UserMessage } from 'dsh-shared'
+import { userMessage as sharedUserMessage } from 'dsh-shared'
 import type { PlainConfig, ResolvedOptions } from './types.js'
 import { randomUUID } from 'node:crypto'
 
-export { withTimeout, userMessage } from 'dsh-shared'
+export { withTimeout } from 'dsh-shared'
+
+const MESSAGE_PREFIX = 'dsh-task-reliability-'
+
+/** 自有自动输入有稳定命名空间；交接时只撤回自己的消息，不猜用户文本。 */
+export function userMessage(text: string): UserMessage {
+  const message = sharedUserMessage(text)
+  return { ...message, id: MESSAGE_PREFIX + message.id }
+}
+
+export function isReliabilityMessage(message: { id?: string }): boolean {
+  return typeof message.id === 'string' && message.id.startsWith(MESSAGE_PREFIX)
+}
 
 export function randomId(prefix: string): string {
   // CodeQL js/insecure-randomness 修复：改用 crypto.randomUUID()

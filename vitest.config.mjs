@@ -34,6 +34,8 @@ export default defineConfig({
         'lib/store.js',
         'lib/verify.js',
         'lib/events.js',
+        'lib/handoff.js',
+        'lib/retry.js',
         'lib/rescue.js',
         'lib/api.js',
         'lib/ask.js',
@@ -44,7 +46,7 @@ export default defineConfig({
         lines: 70,
         branches: 60,
         functions: 65,
-        'lib/{util,text,repeat,loop,store,verify,events,rescue,api,ask,emit,command}.js': {
+        'lib/{util,text,repeat,loop,store,verify,events,handoff,retry,rescue,api,ask,emit,command}.js': {
           lines: 88,
           branches: 78,
           functions: 85,

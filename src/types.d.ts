@@ -56,6 +56,7 @@ export interface SessionHeader {
 
 /** 会话（事件快照读取：snapshotEvents 新 API，events 旧 API 兜底）。 */
 export interface SessionLike {
+  id?: string
   header?: SessionHeader | null
   snapshotEvents?: () => any[]
   events?: any[]
@@ -65,6 +66,12 @@ export interface SessionLike {
 export interface AgentLike {
   id: string
   session?: SessionLike
+  /** 公共 Inbox API；旧宿主可缺省。绝不 clear 整个 inbox。 */
+  inbox?: {
+    readonly nextTurn: readonly UserMessage[]
+    readonly nextStep: readonly UserMessage[]
+    remove(messageId: string): boolean
+  }
   options?: { provider?: string; model?: string }
   steer(message: UserMessage): void
   followup(message: UserMessage): void
@@ -91,7 +98,9 @@ export interface SessionQueryService {
 
 /** goals 服务（活动 goal 目标文本，自动跟踪用）。 */
 export interface GoalsService {
-  get(agent: AgentLike): { objective?: string } | undefined
+  get(agent: AgentLike): { objective?: string; phase?: string; activation?: string } | undefined
+  /** 公开生命周期接口：只撤销自动继续权限，不把未完成目标标为完成。 */
+  disarm?(agent: AgentLike): unknown
 }
 
 /** approval 服务（审批策略切换，自主决策模式用）。 */
@@ -172,6 +181,8 @@ export interface Store {
   tasks: Task[]
   questions: Question[]
   mode: StoreMode
+  /** 成功交接后的源会话墓碑；旧文件可缺省。独立于任务，防无任务救场重新唤醒。 */
+  handoffs?: Record<string, { newSessionId: string; at: number }>
 }
 
 /** registerTask 入参。 */

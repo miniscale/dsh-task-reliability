@@ -17,7 +17,7 @@
  * commands 服务为可选增强：ctx.get('commands') 判空降级，宿主未提供时
  * 插件其余能力（HTTP API/事件监听）照常工作。
  */
-import { activeTaskOf, answerQuestion, registerTask } from './store.js'
+import { activeTaskOf, answerQuestion, registerTask, handoffOf } from './store.js'
 import { wakeStalledTask } from './verify.js'
 import { applyMode } from './api.js'
 import type {
@@ -119,6 +119,8 @@ function renderStatus(shared: SharedContext): CommandResult {
 
 /** continue：唤醒当前会话活动任务（复用 wakeStalledTask 恢复逻辑）。 */
 async function runContinue(invocation: CommandInvocation, shared: SharedContext): Promise<CommandResult> {
+  const handoff = handoffOf(shared.store, invocation.agent.id)
+  if (handoff !== undefined) return { kind: 'error', text: `当前会话已交接，请在目标会话 ${handoff.newSessionId} 继续；源任务暂停，不表示完成。` }
   const task = activeTaskOf(shared.store, invocation.agent.id)
   if (task === undefined) {
     return {
@@ -126,7 +128,7 @@ async function runContinue(invocation: CommandInvocation, shared: SharedContext)
       text: '当前会话没有活动任务。使用 /task register <描述> 注册任务，或 /task 查看状态。',
     }
   }
-  const ok = await wakeStalledTask(shared.ctx, task, shared.save, shared.emit)
+  const ok = await wakeStalledTask(shared.ctx, task, shared.save, shared.emit, shared.store)
   return ok
     ? { kind: 'success', text: `已唤醒任务继续执行：${task.description}` }
     : { kind: 'error', text: '唤醒任务失败（agent 服务不可用或会话无法恢复），请稍后重试。' }

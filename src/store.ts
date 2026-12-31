@@ -79,6 +79,14 @@ function normalizeStore(parsed: AnyObject & { tasks: unknown[] }): Store {
     ? (parsed.questions.filter((q: unknown) => q !== null && typeof q === 'object') as Question[])
     : []
   if (parsed.mode !== null && typeof parsed.mode === 'object') store.mode = normalizeMode(parsed.mode)
+  if (parsed.handoffs !== null && typeof parsed.handoffs === 'object' && !Array.isArray(parsed.handoffs)) {
+    store.handoffs = Object.fromEntries(Object.entries(parsed.handoffs).filter(([id, value]) => {
+      const entry = value as AnyObject | null
+      return id !== '' && entry !== null && typeof entry === 'object'
+        && typeof entry.newSessionId === 'string' && entry.newSessionId !== '' && entry.newSessionId !== id
+        && typeof entry.at === 'number' && Number.isFinite(entry.at)
+    })) as Store['handoffs']
+  }
   return store
 }
 
@@ -148,6 +156,11 @@ export function saveStoreSync(dir: string, store: Store): void {
 
 // ── 注册表操作 ─────────────────────────────────────────────────────────────
 
+/** 只信任本插件记录的源会话墓碑，不从普通助手文本或 Goal 状态推断交接。 */
+export function handoffOf(store: Store, sessionId: string): { newSessionId: string; at: number } | undefined {
+  return store.handoffs !== undefined && Object.hasOwn(store.handoffs, sessionId) ? store.handoffs[sessionId] : undefined
+}
+
 export function activeTaskOf(store: Store, sessionId: string): Task | undefined {
   return store.tasks.find((task) => task.sessionId === sessionId && task.status === 'active')
 }
@@ -165,6 +178,8 @@ export function registerTask(store: Store, input: TaskInput): TaskResult {
   const description = typeof input.description === 'string' ? input.description.trim() : ''
   if (sessionId === '' || description === '') return { ok: false, error: 'sessionId and description are required' }
   if (description.length > MAX_DESC) return { ok: false, error: `description too long (max ${MAX_DESC})` }
+  const handoff = handoffOf(store, sessionId)
+  if (handoff !== undefined) return { ok: false, error: `session handed off to ${handoff.newSessionId}; register the task in that session` }
   const existing = activeTaskOf(store, sessionId)
   if (existing !== undefined) return { ok: false, error: `session already has an active task (${existing.id})` }
   const now = Date.now()
@@ -189,6 +204,10 @@ export function registerTask(store: Store, input: TaskInput): TaskResult {
 export function finishTask(store: Store, id: string, status: Task['status']): TaskResult {
   const task = taskById(store, id)
   if (task === undefined) return { ok: false, error: 'task not found' }
+  const handoff = handoffOf(store, task.sessionId)
+  if (status === 'active' && handoff !== undefined) {
+    return { ok: false, error: `session handed off to ${handoff.newSessionId}; continue in that session` }
+  }
   task.status = status
   task.updatedAt = Date.now()
   return { ok: true, task }

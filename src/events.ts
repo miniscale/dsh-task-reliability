@@ -6,7 +6,8 @@
  * 所有回调均接收 shared（index.js 构建）。
  */
 import { userMessage } from './util.js'
-import { activeTaskOf, finishTask, addQuestion, registerTask } from './store.js'
+import { activeTaskOf, finishTask, addQuestion, registerTask, handoffOf } from './store.js'
+import { registerHandoffListeners } from './handoff.js'
 import { askNoteOf, raceAskAnswer } from './ask.js'
 import { isTopLevelAgent } from './text.js'
 import { wrapStreamForLoop } from './repeat.js'
@@ -53,6 +54,8 @@ function goalObjective(ctx: DshContext, agent: AgentLike): string {
     const goals = ctx.get<GoalsService>('goals')
     const view = goals?.get?.(agent)
     if (view !== undefined && view !== null && typeof view === 'object') {
+      if (view.phase !== undefined && view.phase !== 'active') return ''
+      if (view.activation !== undefined && view.activation !== 'armed') return ''
       if (typeof view.objective === 'string' && view.objective !== '') return view.objective
     }
   } catch {
@@ -63,6 +66,7 @@ function goalObjective(ctx: DshContext, agent: AgentLike): string {
 
 /** 自动跟踪：会话存在活动 goal 时保守登记。 */
 function maybeAutoTrack(agent: AgentLike, shared: SharedContext): void {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   if (!shared.store.mode.tracking) return
   if (activeTaskOf(shared.store, agent.id) !== undefined) return
   const objective = goalObjective(shared.ctx, agent)
@@ -211,6 +215,7 @@ async function handleTurnStopping(
   signal: { aborted?: boolean } | undefined,
   shared: SharedContext,
 ): Promise<void> {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   if (!isTopLevelAgent(agent)) return
   const repeat = shared.repeatStates.get(agent.id)
   // issue #153：回合边界推进——turn-stopping 是回合结束事件，递增回合序号，
@@ -235,6 +240,7 @@ async function handleTurnStopping(
 // ── 4. 会话结束后完成度校验（verify 模式） ───────────────────────────────
 
 async function handleStatus(agent: AgentLike, status: string | undefined, shared: SharedContext): Promise<unknown> {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   if (status !== 'idle') return
   if (!isTopLevelAgent(agent)) return
   maybeAutoTrack(agent, shared)
@@ -283,6 +289,7 @@ async function handleStatus(agent: AgentLike, status: string | undefined, shared
  */
 function handleStream(options: AnyObject | undefined, next: NextFn, shared: SharedContext): unknown {
   const sessionId = typeof options?.sessionId === 'string' ? options.sessionId : ''
+  if (handoffOf(shared.store, sessionId) !== undefined) return next()
   if (sessionId === '') return next()
   const stream = next()
   return wrapStreamForLoop(stream, repeatStateOf(sessionId, shared), shared.options)
@@ -301,6 +308,7 @@ function handleStream(options: AnyObject | undefined, next: NextFn, shared: Shar
 async function handlePreExecute(exec: ExecLike | undefined, next: NextFn, shared: SharedContext): Promise<unknown> {
   if (exec === undefined || exec === null || exec.name !== 'ask_user_question') return next()
   const agent = exec.agent
+  if (handoffOf(shared.store, agent.id) !== undefined) return next()
   if (!isTopLevelAgent(agent)) return next()
   if (!autopilotFor(agent.id, shared)) return next()
   if (shared.options.autopilotGraceMs > 0) return next()
@@ -330,6 +338,7 @@ async function handlePreExecute(exec: ExecLike | undefined, next: NextFn, shared
 async function handleToolExecute(exec: ExecLike | undefined, next: NextFn, shared: SharedContext): Promise<unknown> {
   if (exec === undefined || exec === null) return next()
   const agent = exec.agent
+  if (handoffOf(shared.store, agent.id) !== undefined) return next()
   if (!isTopLevelAgent(agent)) return next()
   const sessionId = agent.id
   // 工具调用序列循环检测：命中立即抛错中断回合（与 reasoning 循环一致）。
@@ -360,6 +369,7 @@ async function handleToolExecute(exec: ExecLike | undefined, next: NextFn, share
 // ── 注册 ───────────────────────────────────────────────────────────────────
 /** 注册全部事件监听（每个事件一个 handler，全部经 shared 共享状态）。 */
 export function registerListeners(ctx: DshContext, shared: SharedContext): void {
+  registerHandoffListeners(ctx, shared)
   ctx.on('agent/request-finish', (payload, next) => handleRequestFinish(payload, next, shared))
   ctx.on('agent/turn-stopping', ({ agent, signal }) => handleTurnStopping(agent, signal, shared))
   ctx.on('agent/status', ({ agent, status }) => handleStatus(agent, status, shared))

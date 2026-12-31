@@ -111,12 +111,12 @@ async function postTaskAction(
   const action = taskMatch[2]
   if (action === 'delete') {
     shared.store.tasks = shared.store.tasks.filter((t: Task) => t.id !== task.id)
-  } else if (action === 'pause') {
-    finishTask(shared.store, task.id, 'paused')
-  } else if (action === 'resume') {
-    finishTask(shared.store, task.id, 'active')
   } else {
-    finishTask(shared.store, task.id, 'done')
+    const result = finishTask(shared.store, task.id, action === 'pause' ? 'paused' : action === 'resume' ? 'active' : 'done')
+    if (!result.ok) {
+      writeJson(response, 409, { ok: false, error: { message: result.error } })
+      return true
+    }
   }
   shared.save()
   writeJson(response, 200, { ok: true })

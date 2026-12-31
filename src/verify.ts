@@ -6,6 +6,7 @@
  * 任务完成度；插件启动时恢复休眠前未完成的任务。
  */
 import { withTimeout, userMessage } from './util.js'
+import { handoffOf } from './store.js'
 import { lastAssistantText, summarizeSession } from './text.js'
 import { DIRECT_CONTINUE_TEXT, RESUME_CONTINUE_TEXT, VERIFY_TIMEOUT_MS, WAKE_CONTINUE_TEXT } from './constants.js'
 import { PLUGIN_EVENTS } from './emit.js'
@@ -182,10 +183,16 @@ export async function runVerification(
   save: () => void,
   emit: EmitFn | undefined,
 ): Promise<void> {
+  if (handoffOf(store, agent.id) !== undefined) return
   const agents = ctx.get<AgentsService>('agents')
   if (!verifyServiceReady(agents)) return continueDirect(ctx, task, agent, save, emit)
   const summary = await sessionSummary(ctx, agent, task)
+  if (handoffOf(store, agent.id) !== undefined) return
   const handle = await spawnVerifier(agents, task, agent)
+  if (handoffOf(store, agent.id) !== undefined) {
+    if (handle !== undefined) await disposeHandle(handle)
+    return
+  }
   if (handle === undefined) return continueDirect(ctx, task, agent, save, emit)
   emit?.(PLUGIN_EVENTS.VERIFY, {
     sessionId: task.sessionId,
@@ -195,6 +202,7 @@ export async function runVerification(
   })
   const conclusion = await collectConclusion(handle, task, summary)
   await disposeHandle(handle)
+  if (handoffOf(store, agent.id) !== undefined) return
   task.verifyCount += 1
   task.updatedAt = Date.now()
   if (conclusion?.done === true) {
@@ -229,7 +237,7 @@ function resumeServiceReady(agents: AgentsService | undefined): agents is Agents
 }
 
 /** 取回 agent：live 直接复用，否则 resume；失败标记任务 failed。 */
-async function tryResumeAgent(agents: AgentsService, task: Task): Promise<AgentLike | undefined> {
+async function tryResumeAgent(agents: AgentsService, task: Task, store: Store): Promise<AgentLike | undefined> {
   try {
     const live = agents.get(task.sessionId)
     if (live !== undefined) return live
@@ -239,6 +247,7 @@ async function tryResumeAgent(agents: AgentsService, task: Task): Promise<AgentL
     })
     return handle.agent
   } catch {
+    if (handoffOf(store, task.sessionId) !== undefined) return undefined
     task.status = 'failed'
     task.updatedAt = Date.now()
     return undefined
@@ -267,8 +276,10 @@ export async function resumeActiveTasks(
   for (const task of store.tasks) {
     if (task.status !== 'active') continue
     if (task.resumeAt !== 0) continue
-    const agent = await tryResumeAgent(agents, task)
+    if (handoffOf(store, task.sessionId) !== undefined) continue
+    const agent = await tryResumeAgent(agents, task, store)
     if (agent === undefined) continue
+    if (handoffOf(store, task.sessionId) !== undefined) continue
     wakeAgent(task, agent)
     ctx.logger?.info?.(
       `[dsh-task-reliability] 重启恢复任务（taskId=${task.id}，sessionId=${task.sessionId}，注入继续指令）`,
@@ -295,7 +306,9 @@ export async function wakeStalledTask(
   task: Task,
   save: () => void,
   emit: EmitFn | undefined,
+  store?: Store,
 ): Promise<boolean> {
+  if (store !== undefined && handoffOf(store, task.sessionId) !== undefined) return false
   const agents = ctx.get<AgentsService>('agents')
   if (!resumeServiceReady(agents)) return false
   let agent: AgentLike | undefined
@@ -314,6 +327,7 @@ export async function wakeStalledTask(
     return false
   }
   if (agent === undefined) return false
+  if (store !== undefined && handoffOf(store, task.sessionId) !== undefined) return false
   try {
     agent.followup(userMessage(WAKE_CONTINUE_TEXT(task.description)))
     task.updatedAt = Date.now()
@@ -351,6 +365,6 @@ export async function runWatchdog(
   for (const task of store.tasks) {
     if (task.status !== 'active') continue
     if (at - task.updatedAt < options.stallTimeoutMs) continue
-    await wakeStalledTask(ctx, task, save, emit)
+    await wakeStalledTask(ctx, task, save, emit, store)
   }
 }

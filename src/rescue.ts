@@ -28,6 +28,7 @@
  */
 import { lastAssistantText, isTopLevelAgent, sessionEvents } from './text.js'
 import { userMessage } from './util.js'
+import { handoffOf } from './store.js'
 import { RESCUE_CONTINUE_TEXT, RESCUE_ERROR_TEXT, RESCUE_INCOMPLETE_TEXT } from './constants.js'
 import { PLUGIN_EVENTS } from './emit.js'
 import type { AgentLike, AnyObject, RescueState, ResolvedOptions, SharedContext } from './types.js'
@@ -127,6 +128,7 @@ function recordRescue(state: RescueState, now = Date.now()): void {
  * 补完指令。文本完整且无 todo pending 时不救场（截断撞自然结尾）。
  */
 export function rescueTurn(agent: AgentLike, shared: SharedContext): void {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   const state = rescueStateOf(agent.id, shared)
   if (!rescueAllowed(state, shared.options)) return
   const repeat = shared.repeatStates.get(agent.id)
@@ -154,6 +156,7 @@ export function rescueTurn(agent: AgentLike, shared: SharedContext): void {
  * 唤醒新回合补完。error 不触发 turn-stopping，只能事后救场。
  */
 export function rescueAfterError(agent: AgentLike, shared: SharedContext): void {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   const markAt = shared.errorMarks.get(agent.id)
   if (markAt === undefined) return
   shared.errorMarks.delete(agent.id)
@@ -178,6 +181,7 @@ export function rescueAfterError(agent: AgentLike, shared: SharedContext): void 
 
 /** agent/error 监听：仅顶层会话标记（子代理错误不救场）。 */
 export function markAgentError(agent: AgentLike, shared: SharedContext): void {
+  if (handoffOf(shared.store, agent.id) !== undefined) return
   if (!isTopLevelAgent(agent)) return
   shared.errorMarks.set(agent.id, Date.now())
 }

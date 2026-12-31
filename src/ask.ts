@@ -8,7 +8,7 @@
  *   静默丢弃，写入待确认列表（answer 字段可查）+ 注入「用户已回答」提示。
  */
 import { userMessage } from './util.js'
-import { addQuestion, answerQuestionByNote } from './store.js'
+import { addQuestion, answerQuestionByNote, handoffOf } from './store.js'
 import { ASK_TIMEOUT_CONTINUE_TEXT, AUTOPILOT_DENY_REASON, AUTOPILOT_LATE_ANSWER_TEXT } from './constants.js'
 import { PLUGIN_EVENTS } from './emit.js'
 import type { AgentLike, AnyObject, ExecLike, NextFn, SharedContext } from './types.js'
@@ -124,7 +124,7 @@ function recordLateAnswer(shared: SharedContext, agent: AgentLike, argumentsValu
     answer,
   })
   try {
-    agent.followup(userMessage(AUTOPILOT_LATE_ANSWER_TEXT(answer)))
+    if (handoffOf(shared.store, agent.id) === undefined) agent.followup(userMessage(AUTOPILOT_LATE_ANSWER_TEXT(answer)))
   } catch {
     // followup is best-effort
   }
@@ -163,6 +163,9 @@ export function raceAskAnswer(
       },
     )
     timer = setTimeout(() => {
+      // An already-submitted ask may race the handoff. Keep the real answer
+      // path alive, but never synthesize a decision or wake the source again.
+      if (handoffOf(shared.store, agent.id) !== undefined) return
       timedOut = true
       resolve(timeoutDecision(autopilot, exec, agent, shared))
     }, timeoutMs)
