@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.16-miniscale.2] - 2027-01-01
+
+### 修复与发布
+
+- 成功交接后暂停源会话可靠性任务、撤销旧 Goal 自动权限并持久化交接屏障；覆盖继续、校验、重试、救场、恢复及自有排队消息，失败不误停、目标与用户输入不受影响。
+- 源任务恢复被拒绝时，API 返回 HTTP 409 和目标会话编号，不再误报成功。
+- 将维护版本提升至 `0.4.16-miniscale.2`，使包含上述已验收修复的 Git 提交满足 DSH 严格递增版本更新要求；不更改功能代码或依赖。
+
 ## [0.4.16-miniscale.1] - 2026-12-30
 
 ### 兼容维护

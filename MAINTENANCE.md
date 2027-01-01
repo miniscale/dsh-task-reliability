@@ -10,7 +10,7 @@
 - 拆分基点：`4ac51ee282514cffdfc0d861f9aa131d6746681f`，含 91 条插件相关提交。
 - 根树：`f6ef1d1b1899cb5b090ef04d968b1ffd68f94d77`，与原发布插件子目录相同。
 - 提取使用 `git subtree split --prefix=plugins/dsh-task-reliability --ignore-joins`。目录提取改变提交 SHA，不声称原始 SHA 未变；完整映射元数据见 [UPSTREAM.json](UPSTREAM.json)。
-- 当前维护版本 `0.4.16-miniscale.1`；仅通过公开仓库固定完整提交分发，不覆盖原 npm 发布。
+- 当前维护版本 `0.4.16-miniscale.2`；仅通过公开仓库固定完整提交分发，不覆盖原 npm 发布。DSH 更新要求目标包版本高于已装版本，不能仅用同版本的新 Git 提交覆盖。
 
 ## 修复边界
 
