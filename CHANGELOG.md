@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.16-miniscale.3] - 2027-01-02
+
+### 修复
+
+- 宿主入口 `apply` 不再返回内部状态对象，修复 DSH 0.4.1-alpha.2 激活时的 `TypeError: Invalid effect`；测试通过独立初始化接口读取状态。
+- 补入口返回值、路由可用性及卸载清理回归，防止仅用宽松 mock 测试掩盖宿主生命周期错误。
+
 ## [0.4.16-miniscale.2] - 2027-01-01
 
 ### 修复与发布

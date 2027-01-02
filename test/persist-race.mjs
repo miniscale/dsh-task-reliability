@@ -34,7 +34,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   }
 })
 
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 
 const tmpDirs = []
 const disposeAlls = []

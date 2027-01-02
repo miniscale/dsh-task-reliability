@@ -95,7 +95,13 @@ export const name = 'dsh-task-reliability'
 
 export const inject = ['webServer']
 
-export function apply(ctx: DshContext, config: AnyObject | undefined): SharedContext {
+/** Cordis treats a non-void apply result as a lifecycle effect, not plugin state. */
+export function apply(ctx: DshContext, config: AnyObject | undefined): void {
+  initializePlugin(ctx, config)
+}
+
+/** Initialize plugin state for internal integration tests without changing the host contract. */
+export function initializePlugin(ctx: DshContext, config: AnyObject | undefined): SharedContext {
   const options = buildOptions(config)
   const shared = createShared(ctx, options)
   // 设置页保存配置（issue #27）：持久化到 profile patch 文件 + 更新内存
@@ -116,7 +122,7 @@ export function apply(ctx: DshContext, config: AnyObject | undefined): SharedCon
   scheduleWatchdog(ctx, shared)
   registerTeardown(ctx, shared)
   registerStatusQuery(ctx, shared)
-  // 返回 shared 供测试/宿主检查（Cordis 忽略普通对象返回值）。
+  // Internal callers may inspect state; the host-facing apply must not return it.
   return shared
 }
 

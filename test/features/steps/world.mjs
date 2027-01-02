@@ -12,7 +12,7 @@ import { setWorldConstructor, After } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { dirSync } from 'tmp'
-import { apply } from '../../../lib/index.js'
+import { initializePlugin as apply } from '../../../lib/index.js'
 
 class World {
   constructor() {

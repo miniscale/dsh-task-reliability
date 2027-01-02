@@ -13,7 +13,7 @@ import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { rmSync, readFileSync } from 'node:fs'
 import { dirSync } from 'tmp'
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 import { extractConfig, patchFileOf } from 'dsh-shared'
 
 const tmpDirs = []

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { rmSync, readFileSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { join } from 'node:path'
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 import { parseTaskCommand } from '../lib/command.js'
 
 // ── mock helpers（与 host-smoke.mjs 相同的模式）─────────────────────────

@@ -24,7 +24,7 @@ import assert from 'node:assert/strict'
 import { rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { join } from 'node:path'
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 import { waitFor } from './helpers/wait.mjs'
 
 // ── mock helpers ──────────────────────────────────────────────────────────

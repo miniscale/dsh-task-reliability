@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirSync } from 'tmp'
 import { join } from 'node:path'
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 import { runWatchdog } from '../lib/verify.js'
 
 // ── mock helpers ──────────────────────────────────────────────────────────

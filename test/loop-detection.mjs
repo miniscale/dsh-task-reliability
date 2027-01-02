@@ -13,7 +13,7 @@ import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { dirSync } from 'tmp'
-import { apply } from '../lib/index.js'
+import { initializePlugin as apply } from '../lib/index.js'
 import { registerTask } from '../lib/store.js'
 import { detectReasoningLoop, detectToolCallLoop, similarityOf } from '../lib/repeat.js'
 

@@ -105,7 +105,7 @@ test("相似路径和未知子路径不被当成有效 API", async () => {
     const res=response(); await createApi(shared())({method:"GET",url,headers:{host:"localhost:22332"}},res); assert.equal(res.status,404);
   }
 });
-test("完整 apply 注册路由和监听，清理定时器且不访问真实状态", async () => {
+test("完整初始化注册路由和监听，清理定时器且不访问真实状态", async () => {
   const temporary = mkdtempSync(join(tmpdir(), "rel-apply-test-"));
   const before = process.env.DSH_HOME;
   process.env.DSH_HOME = temporary;
@@ -113,8 +113,8 @@ test("完整 apply 注册路由和监听，清理定时器且不访问真实状�
   Object.assign(plugin, { webServer: web, get() {}, inject() { return () => {}; }, logger: {warn() {}},
     on(name) { events.add(name); return () => {}; }, [Symbol.for("cordis.root")]: root });
   try {
-    const { apply } = await import("../lib/index.js");
-    const runtime = apply(plugin, {watchdogIntervalMs: 0, resumeGraceMs: 600000});
+    const { initializePlugin } = await import("../lib/index.js");
+    const runtime = initializePlugin(plugin, {watchdogIntervalMs: 0, resumeGraceMs: 600000});
     assert.ok(events.has("plugin:status-query"));
     assert.equal(web.routes.size, 1);
     const res = response();
